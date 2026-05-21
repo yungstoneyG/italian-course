@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kendal's Italian Course</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;color:#1a1a1a;padding:24px 20px;max-width:780px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin-bottom:4px;color:#1a1a1a}
+.subtitle{font-size:13px;color:#888;margin-bottom:20px}
+.top-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#f5f5f3;border-radius:8px;padding:12px 14px}
+.stat-label{font-size:11px;color:#888;margin-bottom:4px}
+.stat-value{font-size:22px;font-weight:500;color:#1a1a1a}
+.progress-bar-outer{background:#f0f0ee;border-radius:6px;height:6px;margin-bottom:16px}
+.progress-bar-inner{height:6px;border-radius:6px;background:#378ADD;transition:width .4s}
+.copy-bar{background:#E6F1FB;border:0.5px solid #B5D4F4;border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.copy-bar-text{font-size:13px;color:#0C447C;line-height:1.5;flex:1}
+.copy-btn{background:#fff;border:0.5px solid #B5D4F4;border-radius:20px;padding:7px 16px;font-size:13px;color:#0C447C;cursor:pointer;white-space:nowrap;transition:background .15s;flex-shrink:0}
+.copy-btn:hover{background:#f0f6fd}
+.copy-btn.copied{background:#E1F5EE;border-color:#1D9E75;color:#085041}
+.phase-header{font-size:11px;font-weight:500;color:#888;letter-spacing:.06em;text-transform:uppercase;margin:20px 0 4px}
+.phase-dates{font-size:12px;color:#bbb;margin-bottom:10px}
+.week-card{background:#fff;border:0.5px solid #e0e0dd;border-radius:12px;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.week-card:hover{border-color:#ccc}
+.week-card.active{border-color:#378ADD}
+.week-card.done{border-left:3px solid #1D9E75;border-radius:0 12px 12px 0}
+.week-card.current{border:1.5px solid #378ADD;background:#fafcff}
+.week-top{display:flex;align-items:center;gap:10px}
+.week-num{font-size:11px;color:#aaa;min-width:56px;flex-shrink:0}
+.week-title-wrap{flex:1}
+.week-title{font-size:14px;font-weight:500;color:#1a1a1a}
+.current-badge{display:inline-block;font-size:10px;background:#E6F1FB;color:#0C447C;border-radius:20px;padding:1px 8px;margin-left:8px;font-weight:500;vertical-align:middle}
+.tag-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.tag-speak{background:#E1F5EE;color:#085041}
+.tag-color{background:#FBEAF0;color:#72243E}
+.tag-read{background:#EEEDFE;color:#3C3489}
+.tag-quiz{background:#FAEEDA;color:#633806}
+.tag-hw{background:#E6F1FB;color:#0C447C}
+.tag-slang{background:#FAECE7;color:#712B13}
+.tag-grammar{background:#F1EFE8;color:#444441}
+.check-btn{width:28px;height:28px;border-radius:50%;border:0.5px solid #ddd;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:#bbb;flex-shrink:0;transition:all .15s}
+.check-btn:hover{border-color:#1D9E75;color:#1D9E75}
+.check-btn.done{background:#E1F5EE;border-color:#1D9E75;color:#085041}
+.detail-panel{background:#fafafa;border-radius:8px;padding:14px 16px;margin-top:10px;display:none;border:0.5px solid #f0f0ee}
+.detail-panel.open{display:block}
+.detail-label{font-size:10px;font-weight:500;color:#aaa;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;margin-top:14px}
+.detail-label:first-child{margin-top:0}
+.detail-list{list-style:none;padding:0}
+.detail-list li{font-size:13px;color:#333;padding:3px 0 3px 14px;position:relative;line-height:1.5}
+.detail-list li::before{content:"•";position:absolute;left:0;color:#ccc}
+.hw-box{background:#fff;border:0.5px solid #B5D4F4;border-radius:8px;padding:10px 12px;font-size:13px;color:#0C447C;line-height:1.6}
+.quiz-box{background:#fff;border:0.5px solid #FAC775;border-radius:8px;padding:10px 12px;font-size:13px;color:#633806;line-height:1.6}
+.book-box{background:#fff;border:0.5px solid #C0DD97;border-radius:8px;padding:10px 12px;font-size:13px;color:#27500A;line-height:1.6}
+.gap-box{background:#fff;border:0.5px solid #F0997B;border-radius:8px;padding:10px 12px;font-size:13px;color:#712B13;line-height:1.6}
+.action-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.lesson-btn{font-size:13px;padding:7px 16px;border-radius:20px;border:0.5px solid #378ADD;background:#E6F1FB;cursor:pointer;color:#0C447C;transition:background .15s;font-weight:500}
+.lesson-btn:hover{background:#d0e8f8}
+.quiz-btn{font-size:13px;padding:7px 16px;border-radius:20px;border:0.5px solid #FAC775;background:#FAEEDA;cursor:pointer;color:#633806;transition:background .15s}
+.quiz-btn:hover{background:#f5e0c0}
+.phase-divider{border:none;border-top:0.5px solid #f0f0ee;margin:8px 0 0}
+.encourage{font-size:13px;color:#aaa;text-align:center;padding:16px 0 4px;font-style:italic}
+.known-banner{background:#E1F5EE;border:0.5px solid #9FE1CB;border-radius:8px;padding:8px 12px;font-size:12px;color:#085041;margin-top:8px}
+@media(max-width:500px){.top-bar{grid-template-columns:repeat(2,1fr)}.week-num{display:none}}
+</style>
+</head>
+<body>
+
+<h1>Kendal's Italian course</h1>
+<p class="subtitle">May 21 to October 1, 2026 &nbsp;·&nbsp; 19 weeks &nbsp;·&nbsp; Starting at A2 — Italy-ready by October</p>
+
+<div class="top-bar">
+  <div class="stat"><div class="stat-label">Weeks total</div><div class="stat-value">19</div></div>
+  <div class="stat"><div class="stat-label">Weeks done</div><div class="stat-value" id="stat-done">0</div></div>
+  <div class="stat"><div class="stat-label">Progress</div><div class="stat-value" id="stat-pct">0%</div></div>
+  <div class="stat"><div class="stat-label">Days to Italy</div><div class="stat-value" id="stat-days">—</div></div>
+</div>
+
+<div class="progress-bar-outer"><div class="progress-bar-inner" id="main-pbar" style="width:0%"></div></div>
+
+<div class="copy-bar">
+  <div class="copy-bar-text"><strong>On a different device or starting a new chat?</strong> Copy your progress code and paste it to Claude so it instantly knows where you are and what to teach you.</div>
+  <button class="copy-btn" id="copy-progress-btn" onclick="copyProgress()">Copy my progress code</button>
+</div>
+
+<div id="course-content"></div>
+<div class="encourage" id="encourage-msg">You've got this. Andiamo!</div>
+
+<script>
+const STORAGE_KEY = 'kendal_italian_v2';
+
+const phases = [
+  {
+    title: "Phase 1 — Fix the foundations (weeks 1 to 3)",
+    dates: "May 21 to June 6",
+    weeks: [
+      {
+        num: 1,
+        dates: "May 21–25",
+        title: "Quick wins + locking in your gaps",
+        tags: ["grammar","speak","hw"],
+        current: true,
+        knownNote: "You already know most of Week 1 basics — this lesson is short and focused on your specific gaps from the placement test.",
+        focus: [
+          "Essere vs avere in past tense — your #1 gap, we drill this hard",
+          "Passato prossimo: sono andata vs ho mangiato — how to know which to use",
+          "Articles with plurals: il/lo/la vs i/gli/le — the pattern that makes it click",
+          "Nella/nel/nello instead of 'in il' and 'in la'",
+          "Verb endings in past tense: -ato, -uto, -ito"
+        ],
+        gaps: "Essere vs avere in past tense. Plural articles. 'In il' should be nel/nella. Verb past endings.",
+        hw: "Tell Marco 3 things you did this week using passato prossimo. At least 2 must use essere (sono andata, sono stata, etc.). Sticky note 5 objects with il/la/i/le correctly.",
+        quiz: "Conjugate 5 verbs in passato prossimo — I'll pick a mix of essere and avere verbs. You tell me which to use and give the full form. Then translate 3 sentences using nel/nella.",
+        book: "Course book: passato prossimo lesson. Flag any verb lists — you'll use them all month."
+      },
+      {
+        num: 2,
+        dates: "May 28–Jun 1",
+        title: "Past tense deep dive + irregular verbs",
+        tags: ["grammar","speak","hw"],
+        focus: [
+          "Irregular past participles: fatto, detto, visto, stato, venuto, rimasto",
+          "When essere verbs change ending: sono andatA (feminine) — Kendal always uses -a",
+          "Negative past tense: non ho mangiato, non sono andata",
+          "Chaining sentences: first I did this, then I did that (prima... poi...)",
+          "Short stories book: read story 1, identify every past tense verb"
+        ],
+        gaps: null,
+        hw: "Tell Marco a story about a memory you have together — all in past tense. At least 5 sentences. Doesn't need to be perfect.",
+        quiz: "I give you 8 verbs, you give me the past participle from memory. Then narrate a 3-sentence story about something you did this week.",
+        book: "Short stories book: story 1 — circle every past tense verb. Course book: irregular verbs list."
+      },
+      {
+        num: 3,
+        dates: "Jun 2–6",
+        title: "Nouns, articles and adjective agreement",
+        tags: ["grammar","color","hw"],
+        focus: [
+          "Plural articles drill: i libri, le scarpe, gli amici, le borse",
+          "Adjective agreement: il libro rosso, la borsa rossa, i libri rossi, le borse rosse",
+          "Nel, nella, nello, nei, nelle — preposition + article combos",
+          "Coloring book: one full page, label everything with correct article AND adjective",
+          "Common mistakes to stop making: 'in il', 'il libri', 'un gatto' for a female cat"
+        ],
+        gaps: null,
+        hw: "Walk around your house and describe 10 things to Marco using article + noun + adjective. All correct gender and number.",
+        quiz: "I show you 10 nouns, you give the correct plural article and an adjective that agrees. Then fill in 5 nel/nella/nello blanks.",
+        book: "Coloring book: one full page. Write the Italian word + article next to every item you color."
+      }
+    ]
+  },
+  {
+    title: "Phase 2 — Building real sentences (weeks 4 to 8)",
+    dates: "June 9 to July 11",
+    weeks: [
+      {
+        num: 4,
+        dates: "Jun 9–13",
+        title: "Describing people and things",
+        tags: ["speak","color","hw"],
+        focus: [
+          "Adjective vocabulary expansion: alto, basso, simpatico, intelligente, stanco, occupato",
+          "Describing people: com'è? — è alta, ha i capelli scuri, sembra gentile",
+          "Comparing: più... di, meno... di, tanto... quanto",
+          "Coloring book: birds and animals page — describe each one",
+          "How Marco's family might describe you (they will, trust)"
+        ],
+        gaps: null,
+        hw: "Describe 3 people you know to Marco in Italian. Use at least 3 adjectives per person.",
+        quiz: "I describe someone in English, you translate it fully into Italian with correct agreement.",
+        book: "Coloring book: animals or birds page. Short stories: story 2."
+      },
+      {
+        num: 5,
+        dates: "Jun 16–20",
+        title: "Expressing opinions and preferences",
+        tags: ["speak","slang","hw"],
+        focus: [
+          "Mi piace / mi piacciono — the grammar of liking things (it's backwards from English)",
+          "Penso che, secondo me, trovo che, mi sembra che",
+          "Strong opinions: adoro, odio, non sopporto, preferisco di gran lunga",
+          "Agreeing and disagreeing: hai ragione, non sono d'accordo, dipende",
+          "Slang book: expressions for reacting to things"
+        ],
+        gaps: null,
+        hw: "Give Marco your opinion on 5 things this week — food, a show, a place, a person, anything. All in Italian.",
+        quiz: "I name 5 topics, you give me a real opinion in Italian using different structures each time.",
+        book: "Slang book: reactions and opinions section."
+      },
+      {
+        num: 6,
+        dates: "Jun 23–27",
+        title: "Week 6 checkpoint + review",
+        tags: ["quiz","speak"],
+        focus: [
+          "Review past tense (your biggest area), articles, adjectives, opinions",
+          "Tell a full story: what you did last week, who was there, what it was like",
+          "Record yourself for 90 seconds — intro + story + opinion on something",
+          "Identify what still feels shaky and flag it for next phase"
+        ],
+        gaps: null,
+        hw: "Write Marco a voice note in Italian — 60 seconds minimum. Anything you want to say.",
+        quiz: "CHECKPOINT: Past tense story (5 sentences), article drill, describe a person, give 2 opinions.",
+        book: "Re-read story 1 from short stories. Compare to how it felt in week 2."
+      },
+      {
+        num: 7,
+        dates: "Jun 30–Jul 4",
+        title: "Questions, directions and getting around",
+        tags: ["speak","hw"],
+        focus: [
+          "Question words in depth: dove, quando, come mai, quanto tempo, quante volte",
+          "Directions: gira a destra/sinistra, vai dritto, prendi la seconda strada, è vicino/lontano",
+          "Asking for help gracefully: Mi scusi, potrebbe aiutarmi? Sa dov'è...?",
+          "On public transport: il binario, la fermata, il capolinea, partire, arrivare",
+          "What to say when you get lost (you will get lost in Italy)"
+        ],
+        gaps: null,
+        hw: "Give Marco fake directions from your house to a place he knows. He tries to follow them. Swap.",
+        quiz: "I give you a scenario — you're lost in Florence. Navigate it entirely in Italian.",
+        book: "Course book: directions and transport lesson."
+      },
+      {
+        num: 8,
+        dates: "Jul 7–11",
+        title: "Restaurants and food — full script",
+        tags: ["speak","slang","hw"],
+        focus: [
+          "Full restaurant flow: entering, being seated, reading the menu, ordering, handling issues, paying",
+          "Italian meal structure: aperitivo, antipasto, primo, secondo, contorno, dolce, caffè",
+          "Dietary vocab: sono allergica a, senza glutine, non mangio carne",
+          "Complimenting food: è squisito, buonissimo, che profumo",
+          "Slang: food expressions Livornesi actually use"
+        ],
+        gaps: null,
+        hw: "Full restaurant roleplay with Marco. He is the waiter. Order a complete meal, handle one problem (wrong dish, ask for check), tip in Italian.",
+        quiz: "I play a waiter in an Italian restaurant. You order a full meal and handle whatever I throw at you.",
+        book: "Slang book: food section. Short stories: story 3."
+      }
+    ]
+  },
+  {
+    title: "Phase 3 — Conversation confidence (weeks 9 to 14)",
+    dates: "July 14 to August 22",
+    weeks: [
+      {
+        num: 9,
+        dates: "Jul 14–18",
+        title: "Shopping and markets",
+        tags: ["speak","slang","hw"],
+        focus: [
+          "Shopping vocab: quanto costa, è troppo caro, lo/la prendo, posso provarlo/a?",
+          "Sizes, colors, materials: taglia, cotone, pelle, seta",
+          "Market vs store language — markets are more casual, stores more formal",
+          "Bargaining and complimenting the seller (essential in Italian markets)",
+          "Slang: money expressions"
+        ],
+        gaps: null,
+        hw: "Roleplay a market shopping trip with Marco. Buy at least 3 things, negotiate one price.",
+        quiz: "I'm a market vendor. You buy a jacket and a bag. Handle the whole transaction in Italian.",
+        book: "Slang book: shopping and money."
+      },
+      {
+        num: 10,
+        dates: "Jul 21–25",
+        title: "Family vocab — Marco's world",
+        tags: ["speak","hw"],
+        focus: [
+          "Extended family vocabulary: il cognato, la suocera, il nipote, la zia acquisita",
+          "Describing family dynamics: vanno d'accordo, sono molto uniti, è il preferito",
+          "Asking about people: Da quanto tempo abiti qui? Come vi siete conosciuti?",
+          "Talking about your own family in Italian",
+          "Things to say when you meet Marco's family for the first time"
+        ],
+        gaps: null,
+        hw: "Ask Marco 5 questions about his family in Italian this week. Real conversation.",
+        quiz: "I ask you questions about your family in Italian. You answer fully. Then you ask me (as Marco) about mine.",
+        book: "Course book: family vocabulary."
+      },
+      {
+        num: 11,
+        dates: "Jul 28–Aug 1",
+        title: "Small talk and Italian social life",
+        tags: ["speak","slang","hw"],
+        focus: [
+          "Classic Italian small talk topics: il calcio, il cibo, le vacanze, il tempo, la famiglia",
+          "Filler words and sounds you already use: allora, quindi, cioè, beh, mah, dai",
+          "How to keep a conversation going when you don't understand: Come? Scusa? Tipo...?",
+          "Livornese social culture — what Marco's family expects at the dinner table",
+          "Slang: casual expressions that make you sound less like a tourist"
+        ],
+        gaps: null,
+        hw: "Have a 5-minute casual conversation with Marco about literally anything. No planning, just talk.",
+        quiz: "I start 3 different small talk conversations in Italian. You keep them going naturally.",
+        book: "Slang book: social expressions. Short stories: story 4."
+      },
+      {
+        num: 12,
+        dates: "Aug 4–8",
+        title: "Future tense + planning your trip",
+        tags: ["speak","read","hw"],
+        focus: [
+          "Andare a + infinitive for near future: domani vado a mangiare, stasera andiamo a vedere",
+          "Formal future tense: visiteremo, sarà bellissimo, partiremo presto",
+          "Trip vocabulary: il volo, l'albergo, la prenotazione, il tour, il museo",
+          "Planning conversations: cosa facciamo domani? dove vuoi andare? quanto ci vuole?",
+          "Expressing excitement: non vedo l'ora, sono emozionatissima, sarà fantastico"
+        ],
+        gaps: null,
+        hw: "Plan your Italy trip with Marco entirely in Italian. What you'll do each day. At least 10 sentences.",
+        quiz: "Tell me about your Italy plans using future tense. Then book a fictional tour in Italian.",
+        book: "Short stories: story 5. Course book: future tense."
+      },
+      {
+        num: 13,
+        dates: "Aug 11–15",
+        title: "Week 13 checkpoint — mid-phase review",
+        tags: ["quiz","speak"],
+        focus: [
+          "Review phases 1, 2 and 3 so far",
+          "Full conversation simulation: meet someone, have dinner, make plans",
+          "Identify remaining weak spots — we have 6 weeks to fix them",
+          "Record a 2-minute voice memo about your Italy trip in Italian"
+        ],
+        gaps: null,
+        hw: "Record yourself talking about Italy for 2 minutes. No notes. Send it to Marco.",
+        quiz: "MID-COURSE TEST: Past tense story, restaurant scenario, shopping transaction, family intro, future plans.",
+        book: "Re-read all short stories so far. Notice your growth."
+      },
+      {
+        num: 14,
+        dates: "Aug 18–22",
+        title: "Feelings, emotions and deeper conversation",
+        tags: ["speak","hw"],
+        focus: [
+          "Emotion vocabulary: sono emozionata, mi sento nervosa, sono commossa, ho nostalgia",
+          "Talking about things that matter: la cosa più importante per me è...",
+          "Expressing gratitude warmly: ti voglio bene, sei stata gentilissima, mi hai fatto sentire a casa",
+          "How to say something meaningful when you meet Marco's family",
+          "Handling emotional moments in Italian — weddings, family dinners, toasts"
+        ],
+        gaps: null,
+        hw: "Tell Marco something meaningful in Italian. Something real. Even one sentence.",
+        quiz: "I give you 3 emotional scenarios. Respond naturally in Italian.",
+        book: "Short stories: story 6."
+      }
+    ]
+  },
+  {
+    title: "Phase 4 — Italy-ready (weeks 15 to 19)",
+    dates: "August 25 to October 1",
+    weeks: [
+      {
+        num: 15,
+        dates: "Aug 25–29",
+        title: "Emergency and practical Italian",
+        tags: ["speak","hw"],
+        focus: [
+          "Emergency phrases: Ho bisogno di aiuto, chiami un medico, mi sono persa, ho perso il portafoglio",
+          "Pharmacy: ho mal di testa, ho la febbre, ho bisogno di qualcosa per...",
+          "When things go wrong at a hotel or restaurant — how to complain politely",
+          "Italian bureaucracy phrases: ho una prenotazione, c'è un problema con...",
+          "The phrase that saves every situation: Mi può aiutare? Non parlo italiano molto bene."
+        ],
+        gaps: null,
+        hw: "Quiz Marco with 5 emergency scenarios — you ask in Italian, he answers in English. Then swap.",
+        quiz: "I throw 3 crisis scenarios at you. Handle each one in Italian without freezing.",
+        book: "Course book: emergency vocabulary."
+      },
+      {
+        num: 16,
+        dates: "Sep 1–5",
+        title: "Livornese slang deep dive",
+        tags: ["speak","slang","hw"],
+        focus: [
+          "Full deep read of your local slang book — Livorno specific",
+          "Boia de, o bo, and other expressions you already know — when exactly to use them",
+          "Regional pride: Livornese people love that you know their dialect, lean into it",
+          "Italian humor and banter — how to be playful in Italian",
+          "5 expressions that will make Marco's family instantly love you"
+        ],
+        gaps: null,
+        hw: "Use 5 slang expressions naturally in one conversation with Marco this week.",
+        quiz: "Use 5 Livornese or Italian slang expressions correctly in context. Explain what they mean.",
+        book: "Slang book: full deep read. Highlight everything Livorno-specific."
+      },
+      {
+        num: 17,
+        dates: "Sep 8–12",
+        title: "Long conversation simulations",
+        tags: ["speak","hw"],
+        focus: [
+          "10+ minute unbroken Italian conversation — no switching to English",
+          "Recovery strategies: when you blank on a word, how to keep going",
+          "Rephrasing: if you don't know the exact word, describe it instead",
+          "Speed listening: watch one short Italian video without subtitles, then with",
+          "Scenarios: meet a local, wander a market, get invited to someone's home"
+        ],
+        gaps: null,
+        hw: "Full Italian dinner with Marco. Minimum 10 minutes of Italian conversation. No English.",
+        quiz: "Two full conversation simulations with me. No breaking to English.",
+        book: "Short stories: re-read all stories. How much easier is it now?"
+      },
+      {
+        num: 18,
+        dates: "Sep 15–19",
+        title: "Meeting Marco's family — the real prep",
+        tags: ["speak","slang","hw"],
+        focus: [
+          "Your opening speech: introduce yourself, say something about loving Italy and Livorno",
+          "How Italian family dinners work — who talks, who toasts, what's expected",
+          "Questions they will ask you and how to answer: quanto tempo state insieme? ti piace l'Italia?",
+          "How to accept food seven times gracefully",
+          "What to say if they speak too fast: piano piano, per favore, non ho capito bene"
+        ],
+        gaps: null,
+        hw: "Do a full mock family dinner with Marco. He plays every family member. You are the guest.",
+        quiz: "I play Marco's nonna. You are meeting me for the first time. Handle the whole dinner conversation.",
+        book: "Slang book: final review of Livorno expressions."
+      },
+      {
+        num: 19,
+        dates: "Sep 22–26",
+        title: "Final week — sei pronta",
+        tags: ["quiz","speak","hw"],
+        focus: [
+          "Final drill: your personal top 10 hardest words — lock them in",
+          "Full Italy scenario run-through: arrive, navigate, eat, shop, meet people, handle a problem",
+          "Pack your slang book and short stories book for the trip",
+          "Write your personal phrasebook: 20 sentences you will definitely say in Italy",
+          "Sei stata bravissima. Davvero."
+        ],
+        gaps: null,
+        hw: "Record your full Italian introduction to Marco's family. Confident, warm, real. Keep it.",
+        quiz: "FINAL TEST: 10-minute full conversation — no notes, no English. Self-intro, restaurant, directions, shopping, family dinner, past and future tense. You pass, you're ready.",
+        book: "All books: final flip. Write your 20-sentence personal phrasebook for the trip."
+      }
+    ]
+  }
+];
+
+const tagMap = {
+  speak:{cls:'tag-speak',label:'speaking'},
+  color:{cls:'tag-color',label:'coloring book'},
+  read:{cls:'tag-read',label:'short stories'},
+  quiz:{cls:'tag-quiz',label:'friday quiz'},
+  hw:{cls:'tag-hw',label:'homework'},
+  slang:{cls:'tag-slang',label:'slang book'},
+  grammar:{cls:'tag-grammar',label:'grammar focus'}
+};
+
+function loadState(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{};}catch(e){return{};}}
+function saveState(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}catch(e){}}
+
+let state = loadState();
+
+function generateProgressCode(){
+  const done = [];
+  const current = [];
+  phases.forEach(p=>p.weeks.forEach(w=>{
+    if(state['w'+w.num]) done.push(w.num);
+    if(w.current && !state['w'+w.num]) current.push({num:w.num,title:w.title,gaps:w.gaps,focus:w.focus});
+  }));
+  const nextWeek = phases.flatMap(p=>p.weeks).find(w=>!state['w'+w.num]);
+  let code = "KENDAL ITALIAN COURSE — PROGRESS SNAPSHOT\n";
+  code += "Starting level: A2 (placement tested May 2026)\n";
+  code += "Italy trip: October 2026 (Livorno)\n";
+  code += "Partner: Marco (Livornese family)\n\n";
+  code += "KNOWN GAPS FROM PLACEMENT TEST:\n";
+  code += "- Essere vs avere in passato prossimo\n";
+  code += "- Plural articles (il vs i vs le)\n";
+  code += "- In il/in la should be nel/nella\n";
+  code += "- Past tense verb endings (-ato, -uto, -ito)\n\n";
+  code += "WEEKS COMPLETED: " + (done.length > 0 ? done.map(n=>'Week '+n).join(', ') : 'None yet') + "\n\n";
+  if(nextWeek){
+    code += "CURRENT WEEK: Week " + nextWeek.num + " — " + nextWeek.title + "\n";
+    code += "FOCUS TOPICS:\n";
+    nextWeek.focus.forEach(f=>{ code += "- " + f + "\n"; });
+    if(nextWeek.gaps){
+      code += "\nSPECIFIC GAPS TO DRILL: " + nextWeek.gaps + "\n";
+    }
+  }
+  code += "\nBooks available: course textbook, Italian coloring book, local slang book, short stories in Italian\n";
+  code += "Homework style: tasks involving Marco (partner), sticky notes around the house\n";
+  code += "Quiz day: Friday\n";
+  code += "\nPaste this to Claude and say 'teach me this week's lesson' to pick up exactly where I left off.";
+  return code;
+}
+
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;
+  ta.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';
+  document.body.appendChild(ta);
+  ta.focus();ta.select();
+  try{document.execCommand('copy');document.body.removeChild(ta);return true;}
+  catch(e){document.body.removeChild(ta);return false;}
+}
+function doCopy(text, btn, successLabel, resetLabel){
+  const doIt = () => {
+    const ok = fallbackCopy(text);
+    btn.textContent = ok ? successLabel : 'Copy failed — try again';
+    btn.classList.toggle('copied', ok);
+    setTimeout(()=>{btn.textContent=resetLabel;btn.classList.remove('copied');},2500);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>{
+      btn.textContent=successLabel;btn.classList.add('copied');
+      setTimeout(()=>{btn.textContent=resetLabel;btn.classList.remove('copied');},2500);
+    }).catch(()=>doIt());
+  } else { doIt(); }
+}
+function copyProgress(){
+  const code=generateProgressCode();
+  const btn=document.getElementById('copy-progress-btn');
+  doCopy(code,btn,'Copied!','Copy my progress code');
+}
+
+function updateStats(){
+  let done=0;
+  phases.forEach(p=>p.weeks.forEach(w=>{if(state['w'+w.num])done++;}));
+  document.getElementById('stat-done').textContent=done;
+  document.getElementById('stat-pct').textContent=Math.round((done/19)*100)+'%';
+  document.getElementById('main-pbar').style.width=Math.round((done/19)*100)+'%';
+  const target=new Date('2026-10-01');
+  const now=new Date();
+  const diff=Math.ceil((target-now)/(1000*60*60*24));
+  document.getElementById('stat-days').textContent=diff>0?diff:'Andiamo!';
+  const msgs=[
+    'You\'ve got this. Andiamo!',
+    'Every week you\'re getting closer.',
+    'You\'re doing amazing — keep going!',
+    'Sei bravissima, Kendal!',
+    'Marco\'s family is going to love you.',
+    'Look how far you\'ve come!',
+    'Italy is waiting for you.',
+    'You are genuinely crushing this.',
+    'Boia de, you\'re good at this.',
+    'Allora... keep going!'
+  ];
+  document.getElementById('encourage-msg').textContent=msgs[done%msgs.length];
+}
+
+function render(){
+  const container=document.getElementById('course-content');
+  container.innerHTML='';
+  phases.forEach((phase,pi)=>{
+    const phDiv=document.createElement('div');
+    const phH=document.createElement('div');phH.className='phase-header';phH.textContent=phase.title;phDiv.appendChild(phH);
+    const phD=document.createElement('div');phD.className='phase-dates';phD.textContent=phase.dates;phDiv.appendChild(phD);
+
+    phase.weeks.forEach(week=>{
+      const isDone=!!state['w'+week.num];
+      const isCurrent=!!week.current && !isDone;
+      const card=document.createElement('div');
+      card.className='week-card'+(isDone?' done':'')+(isCurrent?' current':'');
+
+      const top=document.createElement('div');top.className='week-top';
+      const num=document.createElement('div');num.className='week-num';num.textContent='Week '+week.num+' · '+week.dates;
+      const tw=document.createElement('div');tw.className='week-title-wrap';
+      const titleLine=document.createElement('div');titleLine.style.display='flex';titleLine.style.alignItems='center';titleLine.style.flexWrap='wrap';titleLine.style.gap='4px';
+      const t=document.createElement('div');t.className='week-title';t.textContent=week.title;
+      titleLine.appendChild(t);
+      if(isCurrent){const badge=document.createElement('span');badge.className='current-badge';badge.textContent='start here';titleLine.appendChild(badge);}
+      const tr=document.createElement('div');tr.className='tag-row';
+      week.tags.forEach(tg=>{const tag=document.createElement('span');tag.className='tag '+(tagMap[tg]?tagMap[tg].cls:'');tag.textContent=tagMap[tg]?tagMap[tg].label:tg;tr.appendChild(tag);});
+      tw.appendChild(titleLine);tw.appendChild(tr);
+
+      const chk=document.createElement('button');chk.className='check-btn'+(isDone?' done':'');chk.setAttribute('aria-label','Mark week '+week.num+' complete');chk.textContent=isDone?'✓':'○';
+      chk.addEventListener('click',e=>{
+        e.stopPropagation();
+        state['w'+week.num]=!state['w'+week.num];
+        if(!state['w'+week.num])delete state['w'+week.num];
+        saveState(state);render();updateStats();
+      });
+
+      top.appendChild(num);top.appendChild(tw);top.appendChild(chk);card.appendChild(top);
+
+      if(week.knownNote){
+        const kb=document.createElement('div');kb.className='known-banner';kb.style.marginTop='8px';kb.textContent=week.knownNote;card.appendChild(kb);
+      }
+
+      const detail=document.createElement('div');detail.className='detail-panel';
+
+      const fl=document.createElement('div');fl.className='detail-label';fl.textContent="This week's focus";detail.appendChild(fl);
+      const flist=document.createElement('ul');flist.className='detail-list';
+      week.focus.forEach(f=>{const li=document.createElement('li');li.textContent=f;flist.appendChild(li);});
+      detail.appendChild(flist);
+
+      if(week.gaps){
+        const gl=document.createElement('div');gl.className='detail-label';gl.textContent='Gaps to fix this week';detail.appendChild(gl);
+        const gbox=document.createElement('div');gbox.className='gap-box';gbox.textContent=week.gaps;detail.appendChild(gbox);
+      }
+
+      const hl=document.createElement('div');hl.className='detail-label';hl.textContent='Homework (with Marco)';detail.appendChild(hl);
+      const hbox=document.createElement('div');hbox.className='hw-box';hbox.textContent=week.hw;detail.appendChild(hbox);
+
+      const ql=document.createElement('div');ql.className='detail-label';ql.textContent='Friday quiz';detail.appendChild(ql);
+      const qbox=document.createElement('div');qbox.className='quiz-box';qbox.textContent=week.quiz;detail.appendChild(qbox);
+
+      if(week.book){
+        const bl=document.createElement('div');bl.className='detail-label';bl.textContent='Book activity';detail.appendChild(bl);
+        const bbox=document.createElement('div');bbox.className='book-box';bbox.textContent=week.book;detail.appendChild(bbox);
+      }
+
+      const ar=document.createElement('div');ar.className='action-row';
+
+      const lb=document.createElement('button');lb.className='lesson-btn';lb.textContent='Start Week '+week.num+' lesson with Claude ↗';
+      lb.addEventListener('click',e=>{
+        e.stopPropagation();
+        const code=generateProgressCode();
+        const msg="Here's my Italian course progress:\n\n"+code+"\n\nPlease teach me Week "+week.num+": "+week.title+". Go through the lesson with me, do activities with me, then give me my homework at the end.";
+        doCopy(msg,lb,'Copied — paste to Claude! ↗','Start Week '+week.num+' lesson with Claude ↗');
+      });
+
+      const qb=document.createElement('button');qb.className='quiz-btn';qb.textContent='Take Friday quiz ↗';
+      qb.addEventListener('click',e=>{
+        e.stopPropagation();
+        const code=generateProgressCode();
+        const msg="Here's my Italian course progress:\n\n"+code+"\n\nI'm ready for my Week "+week.num+" Friday quiz. Please quiz me on: "+week.quiz;
+        doCopy(msg,qb,'Copied — paste to Claude! ↗','Take Friday quiz ↗');
+      });
+
+      ar.appendChild(lb);ar.appendChild(qb);detail.appendChild(ar);
+      card.appendChild(detail);
+
+      card.addEventListener('click',()=>{
+        const isOpen=detail.classList.contains('open');
+        document.querySelectorAll('.detail-panel.open').forEach(p=>p.classList.remove('open'));
+        document.querySelectorAll('.week-card.active').forEach(c=>c.classList.remove('active'));
+        if(!isOpen){detail.classList.add('open');card.classList.add('active');}
+      });
+
+      phDiv.appendChild(card);
+    });
+
+    if(pi<phases.length-1){const hr=document.createElement('hr');hr.className='phase-divider';phDiv.appendChild(hr);}
+    container.appendChild(phDiv);
+  });
+  updateStats();
+}
+
+render();
+</script>
+</body>
+</html>
